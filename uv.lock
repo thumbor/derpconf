@@ -209,6 +209,11 @@ wheels = [
 name = "derpconf"
 source = { editable = "." }
 
+[package.optional-dependencies]
+tests = [
+    { name = "pytest" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "black" },
@@ -221,6 +226,8 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "pytest", marker = "extra == 'tests'", specifier = ">=9.0.0,<10.0.0" }]
+provides-extras = ["tests"]
 
 [package.metadata.requires-dev]
 dev = [

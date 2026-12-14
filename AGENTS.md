@@ -100,9 +100,10 @@ derpconf/
 tests/
   test_config.py         ← pytest suite
   fixtures/              ← sample.conf, missing.conf, conf.d/
-pyproject.toml           ← package metadata, the `dev` dependency group,
-                           black and isort settings
-uv.lock                  ← locked versions of the `dev` group
+pyproject.toml           ← package metadata, the `tests` extra, the `dev`
+                           dependency group, black and isort settings
+uv.lock                  ← locked versions of the `dev` group and the
+                           `tests` extra
 MANIFEST.in              ← sdist extras: README, tests and their fixtures
 Makefile                 ← setup, test, lint, pre-commit
 .pre-commit-config.yaml  ← pre-commit hooks: black, isort, flake8, pylint
@@ -198,6 +199,13 @@ Makefile                 ← setup, test, lint, pre-commit
   own line there. The release workflow runs the suite from the unpacked sdist
   on every pull request, so a file left out fails CI. Locally, check with
   `uv build --sdist` and `tar tzf dist/*.tar.gz`.
+- The `tests` extra holds what that suite needs, which is pytest, so
+  `pip install "derpconf[tests]"` followed by `pytest` in the unpacked sdist
+  runs it without uv. The release workflow installs only that extra before
+  it runs the sdist suite, so a test that needs a package from the `dev` group
+  fails CI until the extra lists it. 0.8.4 had the extra too: removing it
+  would make installers warn about `derpconf[tests]`. The `dev` group repeats
+  the pytest range, so change both together.
 - thumbor pins `derpconf>=0.8.4,<1.0.0` and calls `Config.define`,
   `Config.alias`, `Config.load`, `Config.allow_environment_variables`,
   `validates_presence_of` and `generate_config`. Treat their behavior as
@@ -206,16 +214,16 @@ Makefile                 ← setup, test, lint, pre-commit
 - Declare every dependency in `pyproject.toml` as a `>=X.Y.Z,<N.0.0` range,
   where `N` is the next major, the same style thumbor uses. derpconf is
   installed next to thumbor's own dependencies, so never pin an exact
-  version. `uv.lock` pins the `dev` group for CI and local work only and is
-  not shipped in the package. After changing a range, run `uv lock` and
-  commit `uv.lock`: CI runs `uv sync --locked`, which fails on a stale lock.
-  Dependabot's uv ecosystem keeps `uv.lock` current.
+  version. `uv.lock` pins the `dev` group and the `tests` extra for CI and
+  local work only and is not shipped in the package. After changing a range,
+  run `uv lock` and commit `uv.lock`: CI runs `uv sync --locked`, which fails
+  on a stale lock. Dependabot's uv ecosystem keeps `uv.lock` current.
 - `.github/workflows/release.yml` publishes releases. A maintainer bumps
   `__version__` in `derpconf/version.py` in a `Release X.Y.Z` commit, merges
   it into `master` and pushes an `X.Y.Z` tag, without a `v` prefix, at that
   commit. The workflow builds the sdist and wheel with `uv build`, fails when
   the tag does not match `__version__`, and stores both as an artifact before
-  it installs the `dev` group and runs the test suite from the unpacked sdist,
+  it installs the `tests` extra and runs the suite from the unpacked sdist,
   so no dependency or test code runs before the files to publish are stored.
   The publish job uploads that artifact to PyPI with trusted publishing only
   when the suite passes. It also builds and tests the sdist, without

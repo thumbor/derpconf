@@ -316,6 +316,10 @@ make test                # pytest suite with coverage
 make lint                # black, flake8, isort and pylint
 ```
 
+The sdist ships the suite. Without uv, `pip install "derpconf[tests]"`
+installs pytest, which is all it needs, and `pytest` in the unpacked sdist
+runs it.
+
 CI runs the suite on Python 3.11 to 3.15 and the linters on Python 3.11. See
 [AGENTS.md](https://github.com/thumbor/derpconf/blob/master/AGENTS.md) for the
 layout of the code and how settings are resolved.

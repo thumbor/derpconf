@@ -25,6 +25,12 @@ classifiers = [
 ]
 dependencies = []
 
+# What the suite shipped in the sdist needs to run. 0.8.4 had a `tests` extra
+# too: without this one, `derpconf[tests]` installs with a warning and without
+# pytest.
+[project.optional-dependencies]
+tests = ["pytest>=9.0.0,<10.0.0"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.0.0,<10.0.0",
